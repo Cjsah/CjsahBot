@@ -1,34 +1,157 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
+    id 'io.freefair.lombok' version '9.5.0'
 }
 
-allprojects {
-    apply plugin: 'java-library'
-    apply plugin: 'maven-publish'
+base {
+    archivesName.set(rootProject.name + '-core')
+}
 
-    group = rootProject.group
-    version = rootProject.version
-
-    repositories {
-        mavenCentral()
+repositories {
+    mavenCentral()
+    maven {
+        name 'CjsahMaven'
+        url 'https://server.cjsah.net:1002/maven/'
     }
 }
 
-subprojects {
-    dependencies {
-        api "ch.qos.logback:logback-classic:$logback_version"
-        api "com.alibaba.fastjson2:fastjson2:$fastjson_version"
-        api "cn.hutool:hutool-all:$hutool_version"
+dependencies {
+    api "ch.qos.logback:logback-classic:${logback_version}"
+    api "cn.hutool:hutool-all:${hutool_version}"
+    api "com.google.code.gson:gson:${gson_version}"
+    api "it.unimi.dsi:fastutil:${fastutil_version}"
+    api "com.mojang:datafixerupper:${codec_version}"
 
-        api "org.jetbrains:annotations:24.0.0"
+    api "org.jetbrains:annotations:24.0.0"
 
-        testImplementation platform('org.junit:junit-bom:5.10.0')
-        testImplementation 'org.junit.jupiter:junit-jupiter'
+    api("org.java-websocket:Java-WebSocket:${websocket_version}") {
+        exclude group: 'org.slf4j'
     }
 
-    test {
-        useJUnitPlatform()
+    api("org.quartz-scheduler:quartz:${quartz_version}") {
+        exclude group: 'com.zaxxer'
+        exclude group: 'com.mchange'
+        exclude group: 'org.slf4j'
     }
 
+    testImplementation platform('org.junit:junit-bom:6.0.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+    options.release.set(25)
+}
+
+lombok {
+    version = lombok_version
+}
+
+compileJava {
+    options.compilerArgs += "-parameters"
+}
+
+jar {
+    from("LICENSE")
+    manifest {
+        attributes([
+                "Main-Class": "net.cjsah.bot.core.MainApplication",
+                "Class-Path": configurations.runtimeClasspath.files.collect { "lib/$it.name" }.join(' ')
+        ])
+    }
+
+    doLast {
+        def builtJarName = archiveFileName.get()
+        copy {
+            from(rootProject.file('scripts'))
+            into(destinationDirectory)
+            filteringCharset = 'UTF-8'
+            // Replace placeholder token in script templates with the actual jar filename.
+            filter { String line -> line.replace('$filename$', builtJarName) }
+        }
+        copy {
+            from("README.md")
+            into(destinationDirectory)
+        }
+    }
+}
+
+tasks.register('sourcesJar', Jar) {
+    dependsOn classes
+    from sourceSets.main.delombokTask
+    archiveClassifier = 'sources'
+}
+
+tasks.register('runMain', JavaExec) {
+    group = "application"
+    description = "Runs the main class"
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'net.cjsah.bot.core.MainApplication'
+
+    File runDir = rootProject.file("run")
+
+    // 在任务执行之前检查并创建工作目录
+    doFirst {
+        if (!runDir.exists()) {
+            runDir.mkdirs()
+        }
+    }
+
+    // 设置运行目录
+    workingDir = runDir
+
+    // 如果需要传递 JVM 参数或程序参数，可以在这里添加
+    jvmArgs += [
+        "-Dfile.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8",
+        "-Dstdin.encoding=UTF-8",
+        "-Droot.level=debug",
+    ]
+}
+
+test {
+    useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId 'CjsahBot-core'
+            from components.java
+            artifact sourcesJar
+
+            pom {
+                name = 'CjsahBot-core'
+                description = "CjsahBot"
+                url = "https://github.com/Cjsah/CjsahBot"
+
+                licenses {
+                    license {
+                        name = "The Apache License, Version 2.0"
+                        url = "https://apache.ac.cn/licenses/LICENSE-2.0.txt"
+                    }
+                }
+                developers {
+                    developer {
+                        name = "Cjsah"
+                        email = "cjsah@cjsah.net"
+                    }
+                }
+            }
+        }
+    }
+
+    def ENV = System.getenv()
+    if (ENV.MAVEN_URL) {
+        repositories.maven {
+            url ENV.MAVEN_URL
+            credentials {
+                username ENV.MAVEN_USERNAME
+                password ENV.MAVEN_PASSWORD
+            }
+        }
+    }
 }

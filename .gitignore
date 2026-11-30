@@ -1,11 +1,17 @@
 .gradle
+/run/
+/credential.json
+/config/bot/config.json
+/logs/
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
+.kotlin
 
 ### IntelliJ IDEA ###
-/.idea/
+/.idea/*
+!/.idea/icon.*
 *.iws
 *.iml
 *.ipr
@@ -38,7 +44,6 @@ bin/
 ### Mac OS ###
 .DS_Store
 
-### Run ###
-/run/
-logs/
-.kotlin
+### AI Agent ###
+.codex-*
+

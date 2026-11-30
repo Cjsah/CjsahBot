@@ -1,88 +1,128 @@
-### 黑盒语音bot框架 - Java
+# Cjsah Official QQ Bot Framework
 
-# 插件开发
+## 启动
 
-> Maven仓库 https://server.cjsah.net:1002/maven
+使用 Java 25。在项目目录运行 `./gradlew runMain`，Windows 下可用 `./gradlew.bat runMain`。通过 Gradle 首次启动时，会生成 `run/credential.json` 和 `run/config/bot/config.json`。直接运行主类时，路径相对于当前工作目录。
 
-> 依赖 `net.cjsah.bot:HeyBoxBotConsole:1.0.0`
+```json
+{
+  "appId": "",
+  "appSecret": "",
+  "token": "",
+  "expire": 0
+}
+```
 
-# 命令注册
+填入 QQ 开放平台的 `appId` 和 `appSecret` 后重新运行。`token` 和 `expire` 由程序写入，`expire` 是 Unix 时间戳，单位为秒。Token 存在且剩余有效期超过 5 分钟时会复用。剩余 5 分钟或更少时，下次网关鉴权时会重新请求凭据。
+
+`config/bot/config.json` 的 `intents` 用枚举名称和布尔值控制 QQ 网关事件订阅。首次生成的配置列出全部订阅项，只有 `GROUP_AND_C2C_EVENT` 默认开启。省略的订阅项使用各自的默认值。
+
+```json
+{
+  "intents": {
+    "GROUP_AND_C2C_EVENT": true,
+    "GROUP_MEMBER_EVENT": false,
+    "INTERACTION": false,
+    "PUBLIC_GUILD_MESSAGES": false
+  }
+}
+```
+
+QQ 群开启「接收所有消息」后，普通群消息会以 `GROUP_MESSAGE_CREATE` 下发，沿用默认开启的 `GROUP_AND_C2C_EVENT`。群成员加入、退出和申请入群事件由 `GROUP_MEMBER_EVENT` 控制，入群申请还要求机器人是群管理员。参见 QQ 开放平台的[群消息（全量模式）](https://bot.q.qq.com/wiki/develop/api-v2/autogen/event/group_message_create.html)和[用户申请加群事件](https://bot.q.qq.com/wiki/develop/api-v2/autogen/event/group_join_request.html)。
+
+框架在每次连接 QQ WebSocket 网关前，使用访问令牌调用 `GET /gateway` 获取通用 WSS 接入点，并连接响应中的 `url`。连接建立后等待 Hello，再在发送 Resume 或 Identify 前同步获取访问令牌。获取失败时，每隔 3 秒在当前连接上重试，直到获取成功或连接断开。框架使用 HTTP 获取访问令牌和网关接入点，也用于发送命令的文本回复。会话 ID 非空且事件序号非零时发送 Resume，否则发送 Identify。会话 ID 变化时，程序将新 ID 写入 `credential.json` 的 `session` 字段，并将 `sequence` 归零。收到 READY 时先完成会话切换，再在内存中记录该包携带的序号。WebSocket 关闭或程序退出时，只有当前会话 ID 与凭据中保存的会话一致，程序才会将更新后的事件序号写入凭据。首次登录收到 READY 或 RESUMED 后，程序按 Hello 给出的间隔主动发送心跳（`op=1`）。同一连接再次收到 Hello 时，程序关闭旧心跳并按新的间隔启动。收到网关发来的心跳时，程序立即回复 ACK（`op=11`）。主动心跳超时未收到 ACK 会触发重连，恢复会话失败时会重新鉴权。
+
+## 插件
+
+框架启动时最先加载内置的 `CorePlugin`，并保留插件 ID `core`。运行期间调用 `PluginManager.unload("core")` 会返回 `false`。关闭插件管理器时，框架按加载顺序倒序卸载插件，最后卸载 `CorePlugin`。
+
+将插件 JAR 放入 `plugins/`。JAR 根目录的 `plugin.json` 声明入口类和元数据，插件加载时会在工作目录下创建 `config/<id>/`，插件可通过 `context.dataDirectory()` 获取该路径。
+
+```json
+{
+  "id": "example",
+  "version": "1.0.0",
+  "name": "Example",
+  "entrypoint": "example.ExamplePlugin",
+  "authors": ["Example Author"]
+}
+```
+
+入口类实现 V2 的 `Plugin` 接口并提供公开无参构造器。插件编译时依赖 V2 core，运行时由框架提供该依赖。入口对象上的 `@SubscribeEvent` 方法会自动注册，也可以在 `load` 中调用 `context.register` 或 `context.subscribe`。
 
 ```java
-class TestCommands {
-    /**
-     * 使用 @Command 注解注册命令
-     * 命令参数按参数顺序使用 <> 标记, 自动解析参数类型
-     * 标记名称为实际参数名称, 方法参数名随意
-     * 或使用 @CommandParam() 标记参数信息, 此时会忽略 <> 标记的参数名称
-     */
-    @Command("/cmd <p1> <p2>")
-    public static void cmd1(@CommandParam("px") int param1, String param2, CommandSource<?> source) {
-        long id = source.getId(); // 发送者的 id
-        source.sendFeedback("msg"); // 发送回复消息, 支持 markdown
+package example;
+
+import net.cjsah.bot.core.event.SubscribeEvent;
+import net.cjsah.bot.core.event.events.BotDispatchEvent;
+import net.cjsah.bot.core.plugin.Plugin;
+import net.cjsah.bot.core.plugin.PluginContext;
+
+public final class ExamplePlugin implements Plugin {
+    @Override
+    public void load(PluginContext context) {
+        context.subscribe("READY",
+            event -> System.out.println(event.sequence()));
+    }
+
+    @SubscribeEvent
+    void onGatewayEvent(BotDispatchEvent<?> event) {
+        System.out.println(event.data().event());
     }
 }
 ```
 
-# 权限修改
+- `BotDispatchEvent<T>` 对应 QQ WebSocket 网关下发的事件。可以按 Java 类型或 QQ 事件名称订阅。通过 `connectionId()` 和 `sequence()` 获取连接 ID 和序号，网关未提供序号时为 `0`。`data()` 返回 `OpEvent.Data<T>`，其中 `event()` 返回事件类型，`data()` 返回解码后的载荷。缺少编解码器或解码失败时，载荷为 `null`。
+- `FriendMessageEvent` 对应 QQ 好友消息，`GroupMessageEvent` 对应普通群消息和群 @ 机器人消息。两者都实现 `MessageEvent`，订阅 `MessageEvent.class` 就能收到两类消息。同一条分发只发布一个具体事件，消息数据通过 `event.message()` 获取。
+- 好友和群消息的原始 `BotDispatchEvent` 仍可按 QQ 事件名称订阅，成功解码时载荷为 `Message`。群成员加入与退出、入群申请目前只分发事件类型，载荷为 `null`。
+- `AtUser.CODEC` 用于解析单个 `mentions` 元素。`scope` 为 `all` 时，缺失的用户名、群成员 OpenID、群昵称和群角色保留为 `null`，编码时省略这些字段。
+- 插件通过 `PluginContext` 订阅 WebSocket 事件。访问令牌由框架内部管理。
+- 插件可发布自定义事件和注册定时任务。卸载时框架移除订阅、停止定时任务、注销命令并调用 `unload()`。
+- `context.requestReconnect()` 和 `context.requestShutdown()` 分别触发可取消的手动重连和停止事件。连接故障会自动重连，JVM 退出会关闭连接并卸载插件。
 
-- 权限列表
-  ```json5
-  [
-    {
-      "type": "white_room", // 房间白名单
-      "list": ["12345678", "87654321"]
-    },
-    {
-      "type": "white_channel",  // 频道白名单
-      "list": ["12345678", "87654321"]
-    },
-    {
-      "type": "white_user",  // 用户白名单
-      "list": [12345678, 87654321]
-    },
-    {
-      "type": "black_room",  // 房间黑名单
-      "list": ["12345678", "87654321"]
-    },
-    {
-      "type": "black_channel",  // 频道黑名单
-      "list": ["12345678", "87654321"]
-    },
-    {
-      "type": "black_user",  // 用户黑名单
-      "list": [12345678, 87654321]
-    },
-    {
-      "type": "user_set",  // 用户组设置
-      "permission": "owner", // 用户组
-      "list": [12345678, 87654321]
-     }
-  ]
-  ```
-- 权限配置文件
-  ```json5
-  {
-    // 设置全局的用户权限和黑白名单, 内容见上方权限列表
-    "global": [],
-    //设置插件的用户权限和黑白名单
-    "plugins": [
-      {
-        // 插件 id
-        "id": "...",
-        // 设置插件权限, 内容见上方权限列表
-        "permissions": []
-      }
-    ],
-    //设置命令的用户权限和黑白名单
-    "commands": [ 
-      {
-        // 命令名称
-        "id": "/cmd",
-        // 设置命令权限, 内容见上方权限列表
-        "permissions": []
-      },
-    ]
-  }
-  ```
+如果在宿主代码中直接构造 `PluginManager`，构造参数依次为 `EventBus`、`BotGateway` 和停止请求回调。构造时会加载 `CorePlugin`，加载失败时会抛出异常。
 
+### QQ OpenAPI
+
+插件可直接调用 `net.cjsah.bot.core.api.BotApiClient` 的同步方法。框架负责获取、缓存和刷新访问令牌。
+
+| 功能 | 方法 |
+| --- | --- |
+| 单聊与群聊 | `sendFriendMessage`、`sendGroupMessage`、`sendFriendStreamMessage`、`recallFriendMessage`、`recallGroupMessage`、`getFriendInfo` |
+| 群管理 | `getGroupInfo`、`getGroupBotState`、`getGroupMembers`、`getGroupMember`、`removeGroupMembers`，以及入群申请、黑名单和成员禁言接口 |
+| 好友与群聊文件上传 | `uploadFriendMedia`、`uploadGroupMedia` |
+| 互动与分享 | `respondToInteraction`、`generateShareLink` |
+| 机器人与网关 | `getBotInfo`、`getWebsocketUrl` |
+
+复杂请求使用 `net.cjsah.bot.core.data.req` 中的实体。群成员禁言使用 `GroupMemberMuteRequest.Member`。请求实体按[官方 OpenAPI 文档](https://bot.q.qq.com/wiki/develop/api-v2/autogen/index.html)编码请求字段。群管理和文件上传的结构化响应使用 `net.cjsah.bot.core.data.res` 中的实体。`getGroupMembers(groupId)`和 `getGroupJoinRequests(groupId)` 会自动逐页获取数据，返回完整列表。接口所需权限由 QQ 开放平台控制。
+
+```java
+import net.cjsah.bot.core.api.BotApiClient;
+import net.cjsah.bot.core.data.req.MessageBuilder;
+
+var reply = MessageBuilder.text("你好").reply(incomingMessageId);
+var sent = BotApiClient.sendFriendMessage(userOpenId, reply);
+
+var image = BotApiClient.uploadGroupMedia(groupOpenId, 1, "image.png", imageBytes, false);
+BotApiClient.sendGroupMessage(groupOpenId, MessageBuilder.media(image.fileInfo()));
+```
+
+好友和群聊文件上传均支持传入 `File`，或者传入文件名和 `byte[]`。文件大小不超过 4 MiB 时直接上传，超过 4 MiB 时自动申请分片、逐片上传并确认，全部成功后提交合并。两种方式都返回 `MediaUploadResponse`。
+
+### 消息命令
+
+`CorePlugin` 将好友和群组中以 `/` 开头的文本交给命令分发器。插件通过 `context.commands()` 注册命令，注册时的命令名无需带 `/`。同一顶级命令名由一个插件注册。
+
+在好友私聊或群聊中发送 `/help`，机器人会回复当前可用命令的用法和已配置的描述。 群聊中也可以先 @ 当前机器人，再输入 `/help`。
+
+发送 `/jrrp` 查询自己的今日人品，也可以在群聊中发送 `/jrrp @某人` 查询一位群成员。分数为 0～100，同一个 OpenID 在北京时间同一天内的分数固定。
+
+```java
+var commands = context.commands();
+commands.register(commands.literal("ping").executes(command -> {
+    command.getSource().sendFeedback(MessageBuilder.text("pong"));
+    return 1;
+}));
+```
+
+发送 `/ping` 即可运行此命令。命令解析成功后，框架在回调执行前发布 `CommandExecutionEvent`。监听器可以通过 `event.context()` 读取命令上下文，也可以调用 `event.cancel()` 阻止执行。好友和群消息默认都使用 `UserRole.USER` 权限。

@@ -1,8 +1,0 @@
-POST https://bugs.mojang.com/api/jql-search-post
-Content-Type: application/json
-
-{
-  "project": "MC",
-  "advanced": true,
-  "search": "key='MC-1'"
-}

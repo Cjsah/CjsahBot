@@ -1,4 +1,1 @@
-rootProject.name = "OfficialBotConsole"
-include 'api'
-include 'core'
-include 'McPlugin'
+rootProject.name = 'CjsahBot'
