@@ -2,7 +2,9 @@
 
 ## 启动
 
-使用 Java 25。在项目目录运行 `./gradlew runMain`，Windows 下可用 `./gradlew.bat runMain`。通过 Gradle 首次启动时，会生成 `run/credential.json` 和 `run/config/bot/config.json`。直接运行主类时，路径相对于当前工作目录。
+使用 Java 25。在项目目录运行 `./gradlew build`（Windows：`./gradlew.bat build`），构建后的 `build/libs/` 包含主 JAR、`lib/` 运行时依赖和 `start.bat` / `start.sh`。部署时请保留此目录结构。Windows 运行 `start.bat`，Linux/macOS 运行 `sh start.sh`。脚本以所在目录为工作目录，首次启动会在此生成 `credential.json` 和 `config/bot/config.json`。
+
+开发时也可在项目目录运行 `./gradlew runMain`（Windows：`./gradlew.bat runMain`），配置文件会生成在 `run/` 下。直接运行主类时，路径相对于当前工作目录。
 
 ```json
 {

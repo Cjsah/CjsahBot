@@ -53,26 +53,39 @@ compileJava {
     options.compilerArgs += "-parameters"
 }
 
+def runtimeClasspath = configurations.runtimeClasspath
+
+tasks.register('copyRuntimeDependencies', Sync) {
+    from(runtimeClasspath)
+    into(base.libsDirectory.dir('libs'))
+}
+
 jar {
+    dependsOn(copyRuntimeDependencies)
+
+    def launchTemplates = files('scripts/start.bat', 'scripts/start.sh')
+    inputs.files(launchTemplates)
+    inputs.file('README.md')
+    outputs.files(['start.bat', 'start.sh', 'README.md'].collect { destinationDirectory.file(it) })
+
     from("LICENSE")
     manifest {
         attributes([
                 "Main-Class": "net.cjsah.bot.core.MainApplication",
-                "Class-Path": configurations.runtimeClasspath.files.collect { "lib/$it.name" }.join(' ')
+                "Class-Path": runtimeClasspath.files.collect { "libs/$it.name" }.join(' ')
         ])
     }
 
     doLast {
         def builtJarName = archiveFileName.get()
         copy {
-            from(rootProject.file('scripts'))
+            from(launchTemplates)
             into(destinationDirectory)
             filteringCharset = 'UTF-8'
-            // Replace placeholder token in script templates with the actual jar filename.
             filter { String line -> line.replace('$filename$', builtJarName) }
         }
         copy {
-            from("README.md")
+            from('README.md')
             into(destinationDirectory)
         }
     }
