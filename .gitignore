@@ -12,6 +12,7 @@ build/
 ### IntelliJ IDEA ###
 /.idea/*
 !/.idea/icon.*
+!/.idea/inspectionProfiles
 *.iws
 *.iml
 *.ipr
