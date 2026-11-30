@@ -14,4 +14,14 @@ public final class FriendCommandSource extends CommandSource<FriendMessageEvent>
         message.reply(this.sender.message().id());
         BotApiClient.sendFriendMessage(this.sender.getUserId(), message);
     }
+
+    @Override
+    public boolean isGroup() {
+        return false;
+    }
+
+    @Override
+    public boolean isConsole() {
+        return false;
+    }
 }

@@ -18,13 +18,17 @@ public final class ConsoleCommandSource extends CommandSource<ConsoleCommandSour
         }
     }
 
+    @Override
+    public boolean isGroup() {
+        return false;
+    }
+
+    @Override
+    public boolean isConsole() {
+        return true;
+    }
+
     static class ConsoleCommandSender implements CommandSender {
-
-        @Override
-        public boolean isGroup() {
-            return false;
-        }
-
         @Override
         public String getUserId() {
             return "console";

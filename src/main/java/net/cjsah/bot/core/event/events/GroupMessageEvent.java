@@ -9,11 +9,6 @@ public record GroupMessageEvent(long connectionId, long sequence, Message messag
     }
 
     @Override
-    public boolean isGroup() {
-        return true;
-    }
-
-    @Override
     public MemberRole role() {
         return this.message.sender().role();
     }

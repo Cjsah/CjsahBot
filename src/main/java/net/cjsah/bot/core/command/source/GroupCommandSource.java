@@ -14,4 +14,14 @@ public final class GroupCommandSource extends CommandSource<GroupMessageEvent> {
         message.reply(this.sender.message().id());
         BotApiClient.sendGroupMessage(this.sender.message().groupId(), message);
     }
+
+    @Override
+    public boolean isGroup() {
+        return true;
+    }
+
+    @Override
+    public boolean isConsole() {
+        return false;
+    }
 }
