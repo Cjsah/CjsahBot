@@ -10,16 +10,6 @@ public final class FriendCommandSource extends CommandSource<FriendMessageEvent>
     }
 
     @Override
-    public boolean isGroup() {
-        return false;
-    }
-
-    @Override
-    public boolean isConsole() {
-        return false;
-    }
-
-    @Override
     public void sendFeedback(MessageBuilder message) {
         message.reply(this.sender.message().id());
         BotApiClient.sendFriendMessage(this.sender.getUserId(), message);

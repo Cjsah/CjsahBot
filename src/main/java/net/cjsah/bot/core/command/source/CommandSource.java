@@ -17,8 +17,4 @@ public abstract class CommandSource<T extends CommandSender> {
 //    public boolean hasPermission(UserRole required) {
 //        return this.role.allows(required);
 //    }
-
-    public abstract boolean isGroup();
-
-    public abstract boolean isConsole();
 }

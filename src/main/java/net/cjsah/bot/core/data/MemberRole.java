@@ -16,11 +16,11 @@ public enum MemberRole {
 
     private final String type;
 
-    private boolean isAdmin() {
+    public boolean isAdmin() {
         return this == ADMIN || this == OWNER;
     }
 
-    private boolean isOwner() {
+    public boolean isOwner() {
         return this == OWNER;
     }
 }

@@ -10,16 +10,6 @@ public final class GroupCommandSource extends CommandSource<GroupMessageEvent> {
     }
 
     @Override
-    public boolean isGroup() {
-        return true;
-    }
-
-    @Override
-    public boolean isConsole() {
-        return false;
-    }
-
-    @Override
     public void sendFeedback(MessageBuilder message) {
         message.reply(this.sender.message().id());
         BotApiClient.sendGroupMessage(this.sender.message().groupId(), message);
