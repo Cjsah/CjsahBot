@@ -58,7 +58,7 @@ public class CommandContext {
         final ParsedArgument<?> argument = this.arguments.get(name);
 
         if (argument == null) {
-            throw new IllegalArgumentException("No such argument '" + name + "' exists on this command");
+            return Optional.empty();
         }
 
         final Object result = argument.getResult();
