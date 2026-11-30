@@ -41,7 +41,7 @@ import net.cjsah.bot.core.data.res.Page;
 import net.cjsah.bot.core.exception.RequestException;
 import net.cjsah.bot.core.util.CodecUtil;
 import net.cjsah.bot.core.util.ExtraCodecs;
-import net.cjsah.bot.core.util.LazyCache;
+import net.cjsah.bot.core.cache.LazyCache;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;

@@ -1,4 +1,4 @@
-package net.cjsah.bot.core.util;
+package net.cjsah.bot.core.cache;
 
 import java.util.Objects;
 import java.util.function.Function;
