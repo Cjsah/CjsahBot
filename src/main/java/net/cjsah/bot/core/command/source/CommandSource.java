@@ -17,4 +17,18 @@ public abstract class CommandSource<T extends CommandSender> {
 //    public boolean hasPermission(UserRole required) {
 //        return this.role.allows(required);
 //    }
+
+    public boolean isGroup() {
+        return this.sender.isGroup();
+    }
+
+    public boolean isGroupAdmin() {
+        return this.isGroup() && this.sender.role().isAdmin();
+    }
+
+    public boolean isGroupOwner() {
+        return this.isGroup() && this.sender.role().isOwner();
+    }
+
+
 }
