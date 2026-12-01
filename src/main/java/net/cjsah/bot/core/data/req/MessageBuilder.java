@@ -26,7 +26,7 @@ public class MessageBuilder implements ApiRequestBody {
     private CardInfo cardInfo;
     private int inputTime;
 
-    private List<List<Button>> keyboard;
+    private List<List<ButtonBuilder>> keyboard;
     private String reply;
     private String reference;
 
@@ -50,13 +50,13 @@ public class MessageBuilder implements ApiRequestBody {
         return new MessageBuilder(Type.CARD).cardInfo(card);
     }
 
-    public MessageBuilder keyboard(Button button) {
-        ArrayList<Button> list = new ArrayList<>(3);
+    public MessageBuilder keyboard(ButtonBuilder button) {
+        ArrayList<ButtonBuilder> list = new ArrayList<>(3);
         list.add(button);
         return this.keyboard(list);
     }
 
-    public MessageBuilder keyboard(List<Button> row) {
+    public MessageBuilder keyboard(List<ButtonBuilder> row) {
         if (row == null || row.isEmpty()) return this;
         if (this.keyboard == null) this.keyboard = new ArrayList<>(2);
         this.keyboard.add(row);
@@ -76,8 +76,8 @@ public class MessageBuilder implements ApiRequestBody {
             reference.addProperty("message_id", this.reference);
         }
         if (this.keyboard != null && !this.keyboard.isEmpty()) {
-            List<List<Button>> buttons = this.keyboard.stream()
-                .<List<Button>>map(row -> {
+            List<List<ButtonBuilder>> buttons = this.keyboard.stream()
+                .<List<ButtonBuilder>>map(row -> {
                     if (row == null || row.isEmpty()) return List.of();
                     return row.stream().filter(Objects::nonNull).toList();
                 })
@@ -85,7 +85,7 @@ public class MessageBuilder implements ApiRequestBody {
                 .toList();
 
             if (!buttons.isEmpty()) {
-                JsonElement element = CodecUtil.encodeOrigin(Button.CODEC_KEYBOARD, buttons).orElse(_ -> JsonNull.INSTANCE);
+                JsonElement element = CodecUtil.encodeOrigin(ButtonBuilder.CODEC_KEYBOARD, buttons).orElse(_ -> JsonNull.INSTANCE);
                 if (!element.isJsonNull()) {
                     JsonObject keyboard = new JsonObject();
                     object.add("keyboard", element);
