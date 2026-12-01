@@ -22,6 +22,6 @@ public record GroupInfoResponse(
         Codec.STRING.fieldOf("group_class_text").forGetter(GroupInfoResponse::category),
         Codec.STRING.listOf().fieldOf("group_tags").forGetter(GroupInfoResponse::tags),
         Codec.INT.fieldOf("group_member_num").forGetter(GroupInfoResponse::memberCount),
-        Codec.STRING.optionalFieldOf("union_group_openid", "").forGetter(GroupInfoResponse::openid)
+        Codec.STRING.optionalFieldOf("group_openid", "").forGetter(GroupInfoResponse::openid)
     ).apply(instance, GroupInfoResponse::new));
 }

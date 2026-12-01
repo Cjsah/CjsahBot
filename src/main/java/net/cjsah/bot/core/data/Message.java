@@ -33,6 +33,6 @@ public record Message(
         AtUser.CODEC.listOf().optionalFieldOf("mentions", List.of()).forGetter(Message::mentions),
         Attachment.CODEC.listOf().optionalFieldOf("attachments", List.of()).forGetter(Message::attachments),
         ExtraCodecs.JSON.optionalFieldOf("ark_data", JsonNull.INSTANCE).forGetter(Message::ark),
-        Codec.STRING.optionalFieldOf("union_group_openid", "").forGetter(Message::groupId)
+        Codec.STRING.optionalFieldOf("group_openid", "").forGetter(Message::groupId)
     ).apply(instance, Message::new));
 }

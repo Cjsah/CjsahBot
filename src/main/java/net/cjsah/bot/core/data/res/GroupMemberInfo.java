@@ -17,7 +17,7 @@ public record GroupMemberInfo(
 ) {
     public static final Codec<GroupMemberInfo> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Codec.STRING.fieldOf("member_openid").forGetter(GroupMemberInfo::id),
-        Codec.STRING.optionalFieldOf("union_openid", "").forGetter(GroupMemberInfo::id),
+        Codec.STRING.optionalFieldOf("union_openid", "").forGetter(GroupMemberInfo::openid),
         Codec.STRING.fieldOf("username").forGetter(GroupMemberInfo::username),
         MemberRole.CODEC.fieldOf("member_role").forGetter(GroupMemberInfo::role),
         Codec.BOOL.fieldOf("bot").forGetter(GroupMemberInfo::bot),

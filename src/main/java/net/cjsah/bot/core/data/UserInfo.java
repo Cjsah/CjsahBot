@@ -14,7 +14,7 @@ public record UserInfo(
     boolean group
 ) {
     public static final Codec<UserInfo> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-        Codec.STRING.fieldOf("union_openid").forGetter(UserInfo::id),
+        Codec.STRING.fieldOf("id").forGetter(UserInfo::id),
         Codec.STRING.fieldOf("username").forGetter(UserInfo::name),
         Codec.STRING.fieldOf("avatar").forGetter(UserInfo::avatar),
         Codec.BOOL.fieldOf("bot").forGetter(UserInfo::bot),
