@@ -80,7 +80,7 @@ public class ButtonBuilder {
             Codec.BOOL.optionalFieldOf("enter", false).forGetter(Action::enter),
             Codec.BOOL.optionalFieldOf("reply", false).forGetter(Action::reply),
             Codec.INT.optionalFieldOf("anchor", 0).forGetter(Action::anchor),
-            Permission.CODEC.optionalFieldOf("permission", Permission.NONE).forGetter(Action::permission),
+            Permission.CODEC.fieldOf("permission").forGetter(Action::permission),
             Modal.CODEC.optionalFieldOf("modal").forGetter(it -> it.modal)
         ).apply(instance, Action::new));
 
@@ -90,7 +90,7 @@ public class ButtonBuilder {
         private boolean enter = false;
         private boolean reply = false;
         private int anchor = 0;
-        private Permission permission = Permission.NONE;
+        private Permission permission = Permission.all();
         @Getter(AccessLevel.NONE)
         @Setter(AccessLevel.NONE)
         private Optional<Modal> modal = Optional.empty();
@@ -117,18 +117,17 @@ public class ButtonBuilder {
                 Type.CODEC.fieldOf("type").forGetter(Permission::type),
                 Codec.STRING.listOf().optionalFieldOf("specify_user_ids", List.of()).forGetter(Permission::available)
             ).apply(instance, Permission::new));
-            public static final Permission NONE = new Permission(Type.NONE, List.of());
 
             public static Permission specify(List<String> available) {
                 return new Permission(Type.SPECIFY, available);
             }
 
             public static Permission admin() {
-                return new Permission(Type.SPECIFY, List.of());
+                return new Permission(Type.ADMIN, List.of());
             }
 
             public static Permission all() {
-                return new Permission(Type.SPECIFY, List.of());
+                return new Permission(Type.ALL, List.of());
             }
 
             @RequiredArgsConstructor

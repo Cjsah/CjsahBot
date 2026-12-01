@@ -31,7 +31,7 @@ public record AppConfig(Map<Intents, Boolean> intents) {
     public AppConfig {
         EnumMap<Intents, Boolean> settings = new EnumMap<>(Intents.class);
         for (Intents intent : Intents.values()) {
-            settings.put(intent, Objects.requireNonNull(intents.getOrDefault(intent, intent == Intents.GROUP_AND_C2C_EVENT)));
+            settings.put(intent, Objects.requireNonNull(intents.getOrDefault(intent, intent.defaultState())));
         }
         intents = Collections.unmodifiableMap(settings);
     }

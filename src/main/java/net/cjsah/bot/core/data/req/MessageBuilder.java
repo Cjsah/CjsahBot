@@ -88,7 +88,7 @@ public class MessageBuilder implements ApiRequestBody {
                 JsonElement element = CodecUtil.encodeOrigin(ButtonBuilder.CODEC_KEYBOARD, buttons).orElse(_ -> JsonNull.INSTANCE);
                 if (!element.isJsonNull()) {
                     JsonObject keyboard = new JsonObject();
-                    object.add("keyboard", element);
+                    object.add("keyboard", keyboard);
                     keyboard.add("content", element);
                 }
             }

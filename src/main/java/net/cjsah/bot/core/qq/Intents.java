@@ -1,5 +1,9 @@
 package net.cjsah.bot.core.qq;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
+
 /**
  * QQ WebSocket 网关在 Identify 时使用的事件订阅位。
  * 多个订阅位可通过按位或运算 {@code |} 合并。实际可订阅的事件取决于机器人的权限。
@@ -8,6 +12,9 @@ package net.cjsah.bot.core.qq;
  * @see <a href="https://github.com/tencent-connect/botpy/blob/master/botpy/flags.py">官方 Python SDK 的订阅位</a>
  * @see <a href="https://github.com/tencent-connect/botgo/blob/master/dto/websocket_intent.go">官方 Go SDK 的订阅位</a>
  */
+@Getter
+@Accessors(fluent = true)
+@RequiredArgsConstructor
 public enum Intents {
     /**
      * 频道及子频道的生命周期事件。
@@ -64,7 +71,7 @@ public enum Intents {
      * 用户向机器人发送或撤回频道私信的事件。
      * 对应 {@code DIRECT_MESSAGE_CREATE} 和 {@code DIRECT_MESSAGE_DELETE}。
      */
-    DIRECT_MESSAGE(1 << 12),
+    DIRECT_MESSAGE(1 << 12, true),
 
     /** Go SDK 声明的频道私信表态订阅位。公开文档未列出对应的事件。 */
     DIRECT_MESSAGE_REACTIONS(1 << 13),
@@ -103,10 +110,10 @@ public enum Intents {
      * </ul>
      * Go SDK 还将 {@code SUBSCRIBE_MESSAGE_STATUS} 映射至此订阅位。
      */
-    GROUP_AND_C2C_EVENT(1 << 25),
+    GROUP_AND_C2C_EVENT(1 << 25, true),
 
     /** 机器人交互事件，例如消息按钮点击。对应 {@code INTERACTION_CREATE}。 */
-    INTERACTION(1 << 26),
+    INTERACTION(1 << 26, true),
 
     /** 消息审核结果事件，对应 {@code MESSAGE_AUDIT_PASS} 和 {@code MESSAGE_AUDIT_REJECT}。 */
     MESSAGE_AUDIT(1 << 27),
@@ -128,18 +135,20 @@ public enum Intents {
     /** 公域频道的机器人提及与消息删除事件，对应 {@code AT_MESSAGE_CREATE} 和 {@code PUBLIC_MESSAGE_DELETE}。 */
     PUBLIC_GUILD_MESSAGES(1 << 30);
 
-    private final int mask;
-
-    Intents(int mask) {
-        this.mask = mask;
-    }
-
     /**
      * 返回该订阅项的网关位掩码。
      *
      * @return 可通过按位或与其他订阅项组合的整数
      */
-    public int mask() {
-        return this.mask;
+    private final int mask;
+
+    /**
+     * 配置文件中的默认值。
+     */
+    private final boolean defaultState;
+
+    Intents(int mask) {
+        this.mask = mask;
+        this.defaultState = false;
     }
 }

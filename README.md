@@ -113,9 +113,11 @@ BotApiClient.sendGroupMessage(groupOpenId, MessageBuilder.media(image.fileInfo()
 
 ### 消息命令
 
-`CorePlugin` 将好友和群组中以 `/` 开头的文本交给命令分发器。插件通过 `context.commands()` 注册命令，注册时的命令名无需带 `/`。同一顶级命令名由一个插件注册。
+`CorePlugin` 将好友和群组中以 `/` 开头的文本交给命令分发器。插件通过 `context.commands()` 注册命令，使用 `literal(...)` 时，命令名无需带 `/`。同一顶级命令名由一个插件注册。
 
 在好友私聊或群聊中发送 `/help`，机器人会回复当前可用命令的用法和已配置的描述。 群聊中也可以先 @ 当前机器人，再输入 `/help`。
+
+发送 `/test`，机器人会回复「测试成功」。这个内置命令使用 `@SimpleCommand("/test")` 声明，并在插件加载时注册。
 
 发送 `/jrrp` 查询自己的今日人品，也可以在群聊中发送 `/jrrp @某人` 查询一位群成员。分数为 0～100，同一个 OpenID 在北京时间同一天内的分数固定。
 

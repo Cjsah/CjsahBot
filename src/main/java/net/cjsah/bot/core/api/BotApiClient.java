@@ -425,18 +425,14 @@ public final class BotApiClient {
     }
 
     private static <T> Either<T, String> post(String url, ApiRequestBody body, Codec<T> codec) {
-        return post(url, body.payload(), codec, true);
+        return post(url, body, codec, true);
     }
 
     private static <T> Either<T, String> post(String url, ApiRequestBody body, Codec<T> codec, boolean requestToken) {
-        return post(url, body.payload(), codec, requestToken);
-    }
-
-    private static <T> Either<T, String> post(String url, String body, Codec<T> codec, boolean requestToken) {
         HttpRequest request = HttpRequest.post(BASE_URL + url)
             .header("Content-Type", "application/json;charset=UTF-8")
             .timeout(60000)
-            .body(body);
+            .body(body.payload());
 
         if (requestToken) {
             AppToken token = getAccessToken();
