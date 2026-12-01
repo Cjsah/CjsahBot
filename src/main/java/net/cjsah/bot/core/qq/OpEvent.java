@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import lombok.extern.slf4j.Slf4j;
+import net.cjsah.bot.core.data.Interaction;
 import net.cjsah.bot.core.data.Message;
 import net.cjsah.bot.core.data.dispatch.ReadyPacket;
 import net.cjsah.bot.core.util.CodecUtil;
@@ -102,7 +103,7 @@ public enum OpEvent {
     /** 用户进入聊天会话界面。 */
     ENTER_AIO,
     /** 用户触发机器人交互，例如点击消息按钮。 */
-    INTERACTION_CREATE,
+    INTERACTION_CREATE(Interaction.CODEC),
 
     /** 论坛子频道中发布新主题。 */
     FORUM_THREAD_CREATE,
