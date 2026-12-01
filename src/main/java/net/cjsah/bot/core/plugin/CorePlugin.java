@@ -1,6 +1,7 @@
 package net.cjsah.bot.core.plugin;
 
 import com.google.gson.JsonNull;
+import net.cjsah.bot.core.api.BotApiClient;
 import net.cjsah.bot.core.command.CommandDispatcher;
 import net.cjsah.bot.core.command.Commands;
 import net.cjsah.bot.core.command.argument.more.AtArgument;
@@ -9,14 +10,17 @@ import net.cjsah.bot.core.command.source.CommandSource;
 import net.cjsah.bot.core.command.source.FriendCommandSource;
 import net.cjsah.bot.core.command.source.GroupCommandSource;
 import net.cjsah.bot.core.data.AtScope;
+import net.cjsah.bot.core.data.Interaction;
 import net.cjsah.bot.core.data.Message;
 import net.cjsah.bot.core.data.req.ButtonBuilder;
 import net.cjsah.bot.core.data.req.MessageBuilder;
 import net.cjsah.bot.core.event.events.BotDispatchEvent;
 import net.cjsah.bot.core.event.events.FriendMessageEvent;
 import net.cjsah.bot.core.event.events.GroupMessageEvent;
+import net.cjsah.bot.core.event.events.InteractionEvent;
 import net.cjsah.bot.core.event.events.MessageEvent;
 import net.cjsah.bot.core.exception.CommandException;
+import net.cjsah.bot.core.qq.OpEvent;
 
 import java.util.List;
 import java.util.StringJoiner;
@@ -40,6 +44,7 @@ public final class CorePlugin implements Plugin {
             .executes(command -> this.sendHelp(command.getSource())));
         registry.register(CorePlugin.class);
         context.subscribe(BotDispatchEvent.class, event -> this.publishMessage(context, event));
+        context.subscribe(OpEvent.INTERACTION_CREATE.eventId(), event -> this.handleInteraction(context, event));
         context.subscribe(MessageEvent.class, this::executeMessageCommand);
     }
 
@@ -94,6 +99,16 @@ public final class CorePlugin implements Plugin {
             case GROUP_MESSAGE_CREATE, GROUP_AT_MESSAGE_CREATE ->
                 context.publish(new GroupMessageEvent(event.connectionId(), event.sequence(), message));
             default -> {
+            }
+        }
+    }
+
+    private void handleInteraction(PluginContext context, BotDispatchEvent<?> event) {
+        if (event.data().data() instanceof Interaction interaction) {
+            var interactionEvent = new InteractionEvent(event.connectionId(), event.sequence(), interaction);
+            context.publish(interactionEvent);
+            if (interactionEvent.type().isCallback()) {
+                BotApiClient.interaction(interaction.id(), interactionEvent.response());
             }
         }
     }

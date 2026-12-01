@@ -84,6 +84,27 @@ public final class ExamplePlugin implements Plugin {
 
 如果在宿主代码中直接构造 `PluginManager`，构造参数依次为 `EventBus`、`BotGateway` 和停止请求回调。构造时会加载 `CorePlugin`，加载失败时会抛出异常。
 
+### 按钮交互
+
+`event.type()` 返回网关载荷外层的 `Interaction.Type`。`event.interaction().data()` 对应 `data.resolved`，可直接读取按钮、消息反馈和授权字段。`data.messageScene()` 直接返回 `message_scene.ext` 对应的字符串列表，缺失时返回空列表。缺失的字符串用空字符串表示。
+
+在配置中启用 `INTERACTION`。收到 `INTERACTION_CREATE` 后，`CorePlugin` 会发布 `InteractionEvent`。监听器通过 `event.respond(code)` 提交结果，第一个提交的结果生效。事件分发结束后，`CorePlugin` 从 `event.response()` 读取结果并向 QQ 回调。没有监听器提交结果时使用 `InteractionCode.FAILURE`。
+
+```java
+import net.cjsah.bot.core.data.Interaction;
+import net.cjsah.bot.core.data.InteractionCode;
+import net.cjsah.bot.core.event.SubscribeEvent;
+import net.cjsah.bot.core.event.events.InteractionEvent;
+
+@SubscribeEvent
+void onButton(InteractionEvent event) {
+    if (event.type() == Interaction.Type.INLINE_KEYBOARD
+        && "1234".equals(event.interaction().data().buttonData())) {
+        event.respond(InteractionCode.SUCCESS);
+    }
+}
+```
+
 ### QQ OpenAPI
 
 插件可直接调用 `net.cjsah.bot.core.api.BotApiClient` 的同步方法。框架负责获取、缓存和刷新访问令牌。
@@ -93,7 +114,7 @@ public final class ExamplePlugin implements Plugin {
 | 单聊与群聊 | `sendFriendMessage`、`sendGroupMessage`、`sendFriendStreamMessage`、`recallFriendMessage`、`recallGroupMessage`、`getFriendInfo` |
 | 群管理 | `getGroupInfo`、`getGroupBotState`、`getGroupMembers`、`getGroupMember`、`removeGroupMembers`，以及入群申请、黑名单和成员禁言接口 |
 | 好友与群聊文件上传 | `uploadFriendMedia`、`uploadGroupMedia` |
-| 互动与分享 | `respondToInteraction`、`generateShareLink` |
+| 互动与分享 | `interaction`、`generateShareLink` |
 | 机器人与网关 | `getBotInfo`、`getWebsocketUrl` |
 
 复杂请求使用 `net.cjsah.bot.core.data.req` 中的实体。群成员禁言使用 `GroupMemberMuteRequest.Member`。请求实体按[官方 OpenAPI 文档](https://bot.q.qq.com/wiki/develop/api-v2/autogen/index.html)编码请求字段。群管理和文件上传的结构化响应使用 `net.cjsah.bot.core.data.res` 中的实体。`getGroupMembers(groupId)`和 `getGroupJoinRequests(groupId)` 会自动逐页获取数据，返回完整列表。接口所需权限由 QQ 开放平台控制。
