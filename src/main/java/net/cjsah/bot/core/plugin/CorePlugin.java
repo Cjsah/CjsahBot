@@ -5,14 +5,12 @@ import net.cjsah.bot.core.api.BotApiClient;
 import net.cjsah.bot.core.command.CommandDispatcher;
 import net.cjsah.bot.core.command.Commands;
 import net.cjsah.bot.core.command.argument.more.AtArgument;
-import net.cjsah.bot.core.command.simple.SimpleCommand;
 import net.cjsah.bot.core.command.source.CommandSource;
 import net.cjsah.bot.core.command.source.FriendCommandSource;
 import net.cjsah.bot.core.command.source.GroupCommandSource;
 import net.cjsah.bot.core.data.AtScope;
 import net.cjsah.bot.core.data.Interaction;
 import net.cjsah.bot.core.data.Message;
-import net.cjsah.bot.core.data.req.ButtonBuilder;
 import net.cjsah.bot.core.data.req.MessageBuilder;
 import net.cjsah.bot.core.event.events.BotDispatchEvent;
 import net.cjsah.bot.core.event.events.FriendMessageEvent;
@@ -42,38 +40,9 @@ public final class CorePlugin implements Plugin {
         registry.register(registry.literal("help")
             .description("查看可用命令")
             .executes(command -> this.sendHelp(command.getSource())));
-        registry.register(CorePlugin.class);
         context.subscribe(BotDispatchEvent.class, event -> this.publishMessage(context, event));
         context.subscribe(OpEvent.INTERACTION_CREATE.eventId(), event -> this.handleInteraction(context, event));
         context.subscribe(MessageEvent.class, this::executeMessageCommand);
-    }
-
-    @SimpleCommand(value = "/test", description = "测试命令是否可用")
-    public static void test(CommandSource<?> source) {
-        MessageBuilder message = MessageBuilder.markdown("> 测试内容");
-        ButtonBuilder button1 = new ButtonBuilder("test");
-        button1.render().clicked("b1").style(ButtonBuilder.Render.Style.BLUE_BORDER);
-        button1.action()
-            .type(ButtonBuilder.Action.Type.CALLBACK)
-            .data("1234")
-            .modal("???")
-            .confirm("111");
-        ButtonBuilder button2 = new ButtonBuilder("test");
-        button2.render().clicked("b2").style(ButtonBuilder.Render.Style.RED_TEXT);
-        button2.action()
-            .type(ButtonBuilder.Action.Type.COMMAND)
-            .data("/jrrp")
-            .reply(true);
-        ButtonBuilder button3 = new ButtonBuilder("test");
-        button3.render().clicked("b3").style(ButtonBuilder.Render.Style.WHITE_TEXT);
-        button3.action()
-            .type(ButtonBuilder.Action.Type.JUMP)
-            .data("https://server.cjsah.net:1002");
-
-
-        message.keyboard(List.of(button1, button2));
-        message.keyboard(button3);
-        source.sendFeedback(message);
     }
 
     private int sendHelp(CommandSource<?> source) throws CommandException {
