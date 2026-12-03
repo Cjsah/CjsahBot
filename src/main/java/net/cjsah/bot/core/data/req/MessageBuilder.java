@@ -63,6 +63,34 @@ public class MessageBuilder implements ApiRequestBody {
         return this;
     }
 
+    /** Returns an independent copy of this message, including its keyboard and buttons. */
+    public MessageBuilder copy() {
+        MessageBuilder copy = new MessageBuilder(this.type);
+        copy.content = this.content;
+        copy.markdown = this.markdown;
+        copy.file = this.file;
+        copy.cardInfo = this.cardInfo;
+        copy.inputTime = this.inputTime;
+        copy.reply = this.reply;
+        copy.reference = this.reference;
+
+        if (this.keyboard != null) {
+            copy.keyboard = new ArrayList<>(this.keyboard.size());
+            for (List<ButtonBuilder> row : this.keyboard) {
+                if (row == null) {
+                    copy.keyboard.add(null);
+                    continue;
+                }
+                List<ButtonBuilder> rowCopy = new ArrayList<>(row.size());
+                for (ButtonBuilder button : row) {
+                    rowCopy.add(button == null ? null : button.copy());
+                }
+                copy.keyboard.add(rowCopy);
+            }
+        }
+        return copy;
+    }
+
     public String build() {
         JsonObject object = new JsonObject();
         this.type.encoder.accept(object, this);

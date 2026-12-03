@@ -130,6 +130,8 @@ var image = BotApiClient.uploadGroupMedia(groupOpenId, 1, "image.png", imageByte
 BotApiClient.sendGroupMessage(groupOpenId, MessageBuilder.media(image.fileInfo()));
 ```
 
+`MessageBuilder.copy()` 和 `ButtonBuilder.copy()` 返回深拷贝。可以用 `reply.copy().reply(anotherMessageId)` 复用消息内容并更换回复目标。键盘、按钮和按钮的可变配置可在副本中独立修改。
+
 好友和群聊文件上传均支持传入 `File`，或者传入文件名和 `byte[]`。文件大小不超过 4 MiB 时直接上传，超过 4 MiB 时自动申请分片、逐片上传并确认，全部成功后提交合并。两种方式都返回 `MediaUploadResponse`。
 
 ### 消息命令

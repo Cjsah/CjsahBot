@@ -40,6 +40,10 @@ public class ButtonBuilder {
         this.action = new Action();
     }
 
+    public ButtonBuilder copy() {
+        return new ButtonBuilder(this.render.copy(), this.action.copy(), this.id, this.group);
+    }
+
     @Data
     @RequiredArgsConstructor
     @AllArgsConstructor
@@ -54,6 +58,10 @@ public class ButtonBuilder {
         private final String text;
         private String clicked = "";
         private Style style = Style.NONE;
+
+        private Render copy() {
+            return new Render(this.text, this.clicked, this.style);
+        }
 
         @RequiredArgsConstructor
         public enum Style {
@@ -94,6 +102,10 @@ public class ButtonBuilder {
         @Getter(AccessLevel.NONE)
         @Setter(AccessLevel.NONE)
         private Optional<Modal> modal = Optional.empty();
+
+        private Action copy() {
+            return new Action(this.type, this.data, this.unsupportedText, this.enter, this.reply, this.anchor, this.permission, this.modal.map(Modal::copy));
+        }
 
         public Modal modal(String text) {
             if (this.modal.isEmpty()) {
@@ -157,6 +169,10 @@ public class ButtonBuilder {
             private final String content;
             private String confirm = "";
             private String cancel = "";
+
+            private Modal copy() {
+                return new Modal(this.content, this.confirm, this.cancel);
+            }
         }
     }
 }
