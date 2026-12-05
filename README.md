@@ -157,4 +157,6 @@ commands.register(commands.literal("ping").executes(command -> {
 }));
 ```
 
-发送 `/ping` 即可运行此命令。命令解析成功后，框架在回调执行前发布 `CommandExecutionEvent`。监听器可以通过 `event.context()` 读取命令上下文，也可以调用 `event.cancel()` 阻止执行。好友和群消息默认都使用 `UserRole.USER` 权限。
+发送 `/ping` 即可运行此命令。`sendFeedback(...)` 在好友或群聊中发送成功后会返回 `MessageResponse`，可通过 `response.id()` 获取消息 ID。在控制台中只输出日志并返回 `null`。
+
+命令解析成功后，框架在回调执行前发布 `CommandExecutionEvent`。监听器可以通过 `event.context()` 读取命令上下文，也可以调用 `event.cancel()` 阻止执行。好友和群消息默认都使用 `UserRole.USER` 权限。

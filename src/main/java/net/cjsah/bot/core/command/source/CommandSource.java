@@ -2,6 +2,8 @@ package net.cjsah.bot.core.command.source;
 
 import lombok.Getter;
 import net.cjsah.bot.core.data.req.MessageBuilder;
+import net.cjsah.bot.core.data.res.MessageResponse;
+import org.jspecify.annotations.Nullable;
 
 public abstract class CommandSource<T extends CommandSender> {
     @Getter
@@ -12,7 +14,8 @@ public abstract class CommandSource<T extends CommandSender> {
         this.sender = sender;
     }
 
-    public abstract void sendFeedback(MessageBuilder message);
+    /** 发送命令反馈并返回 QQ 消息响应。控制台仅输出日志并返回 {@code null}。 */
+    public abstract @Nullable MessageResponse sendFeedback(MessageBuilder message);
 
 //    public boolean hasPermission(UserRole required) {
 //        return this.role.allows(required);

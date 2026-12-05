@@ -2,6 +2,7 @@ package net.cjsah.bot.core.command.source;
 
 import net.cjsah.bot.core.api.BotApiClient;
 import net.cjsah.bot.core.data.req.MessageBuilder;
+import net.cjsah.bot.core.data.res.MessageResponse;
 import net.cjsah.bot.core.event.events.GroupMessageEvent;
 
 public final class GroupCommandSource extends CommandSource<GroupMessageEvent> {
@@ -10,9 +11,9 @@ public final class GroupCommandSource extends CommandSource<GroupMessageEvent> {
     }
 
     @Override
-    public void sendFeedback(MessageBuilder message) {
+    public MessageResponse sendFeedback(MessageBuilder message) {
         message.reply(this.sender.message().id());
-        BotApiClient.sendGroupMessage(this.sender.message().groupId(), message);
+        return BotApiClient.sendGroupMessage(this.sender.message().groupId(), message);
     }
 
     @Override

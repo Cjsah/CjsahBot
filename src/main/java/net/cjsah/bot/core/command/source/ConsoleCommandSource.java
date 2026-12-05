@@ -3,6 +3,8 @@ package net.cjsah.bot.core.command.source;
 import lombok.extern.slf4j.Slf4j;
 import net.cjsah.bot.core.data.MemberRole;
 import net.cjsah.bot.core.data.req.MessageBuilder;
+import net.cjsah.bot.core.data.res.MessageResponse;
+import org.jspecify.annotations.Nullable;
 
 @Slf4j
 public final class ConsoleCommandSource extends CommandSource<ConsoleCommandSource.ConsoleCommandSender> {
@@ -12,10 +14,11 @@ public final class ConsoleCommandSource extends CommandSource<ConsoleCommandSour
     }
 
     @Override
-    public void sendFeedback(MessageBuilder message) {
+    public @Nullable MessageResponse sendFeedback(MessageBuilder message) {
         for (String line : message.toString().split("\n")) {
             log.info(line);
         }
+        return null;
     }
 
     @Override
