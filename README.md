@@ -134,6 +134,8 @@ BotApiClient.sendGroupMessage(groupOpenId, MessageBuilder.media(image.fileInfo()
 
 好友和群聊文件上传均支持传入 `File`，或者传入文件名和 `byte[]`。文件大小不超过 4 MiB 时直接上传，超过 4 MiB 时自动申请分片、逐片上传并确认，全部成功后提交合并。两种方式都返回 `MediaUploadResponse`。
 
+群聊日志优先显示群名称。`net.cjsah.bot.core.cache.BotCache.getGroupInfo(groupOpenId)` 在首次查询时返回 `null` 并排队获取群信息，此时日志显示群 OpenID。缓存自成功获取起有效 10 分钟，过期后的首次查询会返回上次获取的信息，同时排队刷新。
+
 ### 消息命令
 
 `CorePlugin` 将好友和群组中以 `/` 开头的文本交给命令分发器。插件通过 `context.commands()` 注册命令，使用 `literal(...)` 时，命令名无需带 `/`。同一顶级命令名由一个插件注册。

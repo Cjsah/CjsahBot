@@ -11,9 +11,11 @@
 
 ## Java 编码规范
 
+- 所有代码注释均使用中文，包括行注释、块注释和 Javadoc。
 - 读写当前对象的实例字段时，优先显式使用 `this.xxx`，例如 `this.client = client;` 或 `this.client.request(...)`。在 `record` 中直接访问组件字段时也遵循此约定。
 - 调用当前对象的实例方法时，使用 `this.method(...)`，例如 `this.reconnect()`。方法引用使用 `this::method`。
 - 局部变量和参数直接使用变量名。静态成员在本类内可直接引用，跨类引用时使用 `类名.字段名` 或 `类名.方法名(...)`。
+- 空的私有无参构造使用 `@NoArgsConstructor(access = AccessLevel.PRIVATE)`。
 - 保持现有的 UTF-8 编码和 4 空格缩进。仅在本次新增或修改的代码中应用规范，不顺手批量修改无关代码。
 - 不提交真实的 `credential.json`、`appSecret` 或访问令牌，也不要将敏感凭据写入日志。
 

@@ -1,7 +1,9 @@
 package net.cjsah.bot.core.plugin;
 
 import com.google.gson.JsonNull;
+import lombok.extern.slf4j.Slf4j;
 import net.cjsah.bot.core.api.BotApiClient;
+import net.cjsah.bot.core.cache.BotCache;
 import net.cjsah.bot.core.command.CommandDispatcher;
 import net.cjsah.bot.core.command.Commands;
 import net.cjsah.bot.core.command.argument.more.AtArgument;
@@ -9,6 +11,7 @@ import net.cjsah.bot.core.command.source.CommandSource;
 import net.cjsah.bot.core.command.source.FriendCommandSource;
 import net.cjsah.bot.core.command.source.GroupCommandSource;
 import net.cjsah.bot.core.data.AtScope;
+import net.cjsah.bot.core.data.AtUser;
 import net.cjsah.bot.core.data.Interaction;
 import net.cjsah.bot.core.data.Message;
 import net.cjsah.bot.core.data.req.MessageBuilder;
@@ -22,11 +25,16 @@ import net.cjsah.bot.core.qq.OpEvent;
 
 import java.util.List;
 import java.util.StringJoiner;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+@Slf4j
 public final class CorePlugin implements Plugin {
     public static final String ID = "core";
     static final PluginMetadata METADATA = new PluginMetadata(ID, "builtin", "CorePlugin", "框架内置插件",
         List.of(), CorePlugin.class.getName(), JsonNull.INSTANCE);
+
+    private static final Pattern LINE_BREAK = Pattern.compile("\\R");
 
     private final CommandDispatcher commands;
 
@@ -42,7 +50,7 @@ public final class CorePlugin implements Plugin {
             .executes(command -> this.sendHelp(command.getSource())));
         context.subscribe(BotDispatchEvent.class, event -> this.publishMessage(context, event));
         context.subscribe(OpEvent.INTERACTION_CREATE.eventId(), event -> this.handleInteraction(context, event));
-        context.subscribe(MessageEvent.class, this::executeMessageCommand);
+        context.subscribe(MessageEvent.class, this::handleMessage);
     }
 
     private int sendHelp(CommandSource<?> source) throws CommandException {
@@ -82,7 +90,51 @@ public final class CorePlugin implements Plugin {
         }
     }
 
-    private void executeMessageCommand(MessageEvent event) {
+    private static void logMessage(MessageEvent event) {
+        Message message = event.message();
+        var sender = message.sender();
+        String name = sender.getShowName();
+        if (name.isBlank()) {
+            name = sender.name();
+        }
+        String displayName = singleLine(name);
+        String content = singleLine(formatMessageContent(message));
+        if (event instanceof GroupMessageEvent group) {
+            String openid = group.groupId();
+            var info = BotCache.getGroupInfo(openid);
+            String groupName = info == null ? openid : info.name();
+            log.info("[群聊] [{}] [{}]: {}", singleLine(groupName), displayName, content);
+        } else {
+            log.info("[私聊] [{}]: {}", displayName, content);
+        }
+    }
+
+    private static String formatMessageContent(Message message) {
+        String content = message.content();
+        if (message.mentions().isEmpty()) {
+            return content;
+        }
+        return AtArgument.MENTION.matcher(content).replaceAll(match -> {
+            String targetId = match.group(1);
+            if ("all".equalsIgnoreCase(targetId)) {
+                return match.group();
+            }
+            return message.mentions().stream()
+                .filter(mention -> mention.scope() == AtScope.SINGLE && targetId.equals(mention.id()))
+                .map(AtUser::getShowName)
+                .filter(name -> !name.isBlank())
+                .findFirst()
+                .map(name -> Matcher.quoteReplacement("<@" + name + ">"))
+                .orElseGet(match::group);
+        });
+    }
+
+    private static String singleLine(String value) {
+        return LINE_BREAK.matcher(value).replaceAll("↵");
+    }
+
+    private void handleMessage(MessageEvent event) {
+        logMessage(event);
         Message message = event.message();
         if (message.sender().bot()) {
             return;
