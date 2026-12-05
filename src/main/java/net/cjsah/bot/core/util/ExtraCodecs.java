@@ -58,6 +58,9 @@ public class ExtraCodecs {
     public static final Codec<Integer> STR_TO_INT = string2Number(Codec.INT, Integer::parseInt);
     public static final Codec<Long> STR_TO_LONG = string2Number(Codec.LONG, Long::parseLong);
 
+    static final Codec<String> TEXT = Codec.either(Codec.STRING, Codec.PASSTHROUGH).comapFlatMap(
+        value -> value.map(DataResult::success, number -> number.asNumber().map(Number::toString)), Either::left);
+
     public static final Codec<Instant> ISO8601 = Codec.STRING.xmap(
         it -> OffsetDateTime.parse(it).toInstant(),
         Instant::toString
