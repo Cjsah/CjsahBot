@@ -7,8 +7,6 @@ import net.cjsah.bot.core.connection.BotGateway;
 import net.cjsah.bot.core.event.EventBus;
 
 import java.io.IOException;
-import java.net.URL;
-import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -83,10 +81,12 @@ public final class PluginManager implements AutoCloseable {
                 throw new IllegalArgumentException("插件 id 重复: " + metadata.id());
             }
             Path dataDirectory = Files.createDirectories(AppPaths.pluginDataDirectory(metadata.id()));
-            URLClassLoader loader = new URLClassLoader(metadata.id(), new URL[]{jar.toUri().toURL()}, Plugin.class.getClassLoader());
-            PluginContext context = new PluginContext(metadata, dataDirectory, this.events, this.commands, this.gateway, this.requestShutdown, loader);
+            PluginClassLoader loader = PluginClassLoader.open(jar, metadata);
+            PluginContext context = null;
             Plugin instance = null;
             try {
+                context = new PluginContext(metadata, dataDirectory, this.events, this.commands, this.gateway,
+                    this.requestShutdown, loader);
                 instance = context.inScope(() -> {
                     Class<? extends Plugin> entry = Class.forName(metadata.entrypoint(), false, loader).asSubclass(Plugin.class);
                     if (entry.getClassLoader() != loader) {
@@ -114,7 +114,7 @@ public final class PluginManager implements AutoCloseable {
         return this.loaded;
     }
 
-    private void registerAndLoad(Plugin plugin, PluginContext context, URLClassLoader ownedLoader) throws Exception {
+    private void registerAndLoad(Plugin plugin, PluginContext context, PluginClassLoader ownedLoader) throws Exception {
         PluginMetadata metadata = context.metadata();
         context.register(plugin);
         context.inScope(() -> {
@@ -143,8 +143,11 @@ public final class PluginManager implements AutoCloseable {
         this.loaded = this.plugins.values().stream().map(plugin -> plugin.context().metadata()).toList();
     }
 
-    private static void dispose(Plugin instance, PluginContext context, URLClassLoader ownedLoader) {
+    private static void dispose(Plugin instance, PluginContext context, PluginClassLoader ownedLoader) {
         try {
+            if (context == null) {
+                return;
+            }
             context.deactivate();
             if (instance != null) {
                 context.inScope(() -> {
@@ -162,7 +165,7 @@ public final class PluginManager implements AutoCloseable {
                 try {
                     ownedLoader.close();
                 } catch (IOException failure) {
-                    log.warn("关闭插件类加载器失败: {}", context.metadata().id(), failure);
+                    log.warn("关闭插件类加载器失败: {}", ownedLoader.getName(), failure);
                 }
             }
         }
@@ -182,7 +185,7 @@ public final class PluginManager implements AutoCloseable {
         }
     }
 
-    private record LoadedPlugin(Plugin instance, PluginContext context, URLClassLoader ownedLoader) {
+    private record LoadedPlugin(Plugin instance, PluginContext context, PluginClassLoader ownedLoader) {
     }
 }
 

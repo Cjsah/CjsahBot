@@ -32,7 +32,7 @@ import java.util.regex.Pattern;
 public final class CorePlugin implements Plugin {
     public static final String ID = "core";
     static final PluginMetadata METADATA = new PluginMetadata(ID, "builtin", "CorePlugin", "框架内置插件",
-        List.of(), CorePlugin.class.getName(), JsonNull.INSTANCE);
+        List.of(), CorePlugin.class.getName(), List.of(), JsonNull.INSTANCE);
 
     private static final Pattern LINE_BREAK = Pattern.compile("\\R");
 

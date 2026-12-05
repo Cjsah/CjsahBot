@@ -46,9 +46,12 @@ QQ 群开启「接收所有消息」后，普通群消息会以 `GROUP_MESSAGE_C
   "version": "1.0.0",
   "name": "Example",
   "entrypoint": "example.ExamplePlugin",
-  "authors": ["Example Author"]
+  "authors": ["Example Author"],
+  "libs": ["example-lib.jar"]
 }
 ```
+
+`libs` 是可选的 JAR 文件名列表。将示例中的依赖打包到插件 JAR 内的 `META-INF/libs/example-lib.jar`。框架将插件 JAR 和声明的依赖加入该插件自己的类加载器，依赖按列表顺序加入。需要一起使用的传递依赖也应打包到此目录并列入 `libs`。声明的 JAR 缺失或无法读取时，该插件加载失败。
 
 入口类实现 V2 的 `Plugin` 接口并提供公开无参构造器。插件编译时依赖 V2 core，运行时由框架提供该依赖。入口对象上的 `@SubscribeEvent` 方法会自动注册，也可以在 `load` 中调用 `context.register` 或 `context.subscribe`。
 

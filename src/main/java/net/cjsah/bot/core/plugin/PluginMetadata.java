@@ -20,7 +20,7 @@ import java.util.jar.JarFile;
 import java.util.regex.Pattern;
 
 public record PluginMetadata(String id, String version, String name, String desc, List<Author> authors,
-                             String entrypoint, JsonElement extra) {
+                             String entrypoint, List<String> libs, JsonElement extra) {
     private static final Pattern VALID_ID = Pattern.compile("[a-z0-9][a-z0-9_-]{0,63}");
     private static final Codec<PluginMetadata> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Codec.STRING.fieldOf("id").forGetter(PluginMetadata::id),
@@ -29,6 +29,7 @@ public record PluginMetadata(String id, String version, String name, String desc
         Codec.STRING.optionalFieldOf("desc", "").forGetter(PluginMetadata::desc),
         Author.CODEC.listOf().optionalFieldOf("authors", List.of()).forGetter(PluginMetadata::authors),
         Codec.STRING.fieldOf("entrypoint").forGetter(PluginMetadata::entrypoint),
+        Codec.STRING.listOf().optionalFieldOf("libs", List.of()).forGetter(PluginMetadata::libs),
         ExtraCodecs.JSON.optionalFieldOf("extra", JsonNull.INSTANCE).forGetter(PluginMetadata::extra)
     ).apply(instance, PluginMetadata::new));
 
@@ -37,6 +38,7 @@ public record PluginMetadata(String id, String version, String name, String desc
             throw new IllegalArgumentException("插件 id、version、name 或 entrypoint 无效");
         }
         authors = List.copyOf(authors);
+        libs = List.copyOf(libs);
         extra = extra.deepCopy();
     }
 
